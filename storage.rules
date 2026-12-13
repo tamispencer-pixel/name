@@ -1,0 +1,41 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Verified SuperAdmin / Executive Director gate (never trusts unverified emails or client claims)
+    function isSuperAdmin() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() == 'tamispencer@apwth.org';
+    }
+
+    // User Confidential Documents (uploaded files strictly readable only by tamispencer@apwth.org)
+    match /users/{userId}/documents/{fileName} {
+      allow read: if isSuperAdmin();
+
+      // Upload restrictions: verified uploader or Executive Director, max 10MB, PDF or image MIME types only
+      allow write: if (
+          isSuperAdmin() ||
+          (request.auth != null && request.auth.token.email_verified == true && request.auth.uid == userId)
+        )
+        && request.resource.size < 10 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('application/pdf') ||
+          request.resource.contentType.matches('image/png') ||
+          request.resource.contentType.matches('image/jpeg')
+        );
+    }
+
+    // Public Educational Assets (read-only for public, writable only by verified Executive Director)
+    match /public_assets/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // Default Fallback: Block all unauthorized listing, viewing, and writing
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

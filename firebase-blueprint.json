@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profile",
+      "description": "Verified participant or Executive Director profile",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "createdAt"]
+    },
+    "reflections": {
+      "title": "Devotional Reflections",
+      "description": "User reflections and private journal notes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "fruitName": { "type": "string", "maxLength": 80 },
+        "userSituation": { "type": "string", "maxLength": 2000 },
+        "declaration": { "type": "string", "maxLength": 1000 },
+        "storySegment": { "type": "string", "maxLength": 5000 },
+        "prayer": { "type": "string", "maxLength": 2000 },
+        "studyQuestions": { "type": "array" },
+        "userNotes": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "fruitName", "createdAt", "updatedAt"]
+    },
+    "court_progress": {
+      "title": "Court Progress & Structured Hours",
+      "description": "Court-mandated program hours and structured module completions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "caseNumber": { "type": "string", "maxLength": 60 },
+        "courtOfficer": { "type": "string", "maxLength": 100 },
+        "completedModules": { "type": "array" },
+        "totalHoursCompleted": { "type": "number" },
+        "requiredHours": { "type": "number" },
+        "certificateIssued": { "type": "boolean" },
+        "certificateCode": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "completedModules", "totalHoursCompleted", "updatedAt"]
+    },
+    "community_inquiries": {
+      "title": "Community Inquiries",
+      "description": "Public program inquiries and referral requests (Executive Director read-only)",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 50 },
+        "programName": { "type": "string", "maxLength": 150 },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "contactEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "childAge": { "type": "string", "maxLength": 30 },
+        "subsidyNeeded": { "type": "boolean" },
+        "specialRequests": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "archived"] },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["category", "programName", "applicantName", "contactEmail", "contactPhone", "childAge", "subsidyNeeded", "specialRequests", "status", "submittedAt", "userId"]
+    },
+    "public_intakes": {
+      "title": "Public Electronic Kiosk Intakes",
+      "description": "Youth & family electronic kiosk intake records (Executive Director read-only)",
+      "type": "object",
+      "properties": {
+        "intakeRefId": { "type": "string", "maxLength": 60 },
+        "applicantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "preferredNickname": { "type": "string", "maxLength": 60 },
+        "age": { "type": "string", "maxLength": 12 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "hubSite": { "type": "string", "maxLength": 150 },
+        "isPregnantOrTeenMom": { "type": "boolean" },
+        "housingStatus": { "type": "string", "maxLength": 60 },
+        "emergencyRequested": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "archived"] },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["intakeRefId", "applicantName", "age", "hubSite", "isPregnantOrTeenMom", "housingStatus", "emergencyRequested", "status", "submittedAt", "userId"]
+    },
+    "music_creations": {
+      "title": "Music & Songwriting Studio",
+      "description": "User songwriting lyrics and beat configurations",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "genre": { "type": "string", "maxLength": 80 },
+        "tempo": { "type": "number" },
+        "lyrics": { "type": "string", "maxLength": 8000 },
+        "themeFruit": { "type": "string", "maxLength": 60 },
+        "chordProgression": { "type": "string", "maxLength": 200 },
+        "productionTips": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "genre", "tempo", "lyrics", "themeFruit", "createdAt"]
+    },
+    "transcriptions": {
+      "title": "Audio Transcriptions",
+      "description": "Speech-to-text transcripts and leadership takeaways",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 150 },
+        "transcriptText": { "type": "string", "maxLength": 10000 },
+        "keyTakeaways": { "type": "array" },
+        "characterTheme": { "type": "string", "maxLength": 100 },
+        "durationSeconds": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "transcriptText", "keyTakeaways", "characterTheme", "durationSeconds", "createdAt"]
+    },
+    "chat_sessions": {
+      "title": "AI Mentor Chats",
+      "description": "User conversations with the Turn to Talk AI Mentor",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "topic": { "type": "string", "maxLength": 60 },
+        "messages": { "type": "array" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "topic", "messages", "lastUpdated"]
+    },
+    "token_leaderboard": {
+      "title": "Little Tokens Leaderboard",
+      "description": "Publicly readable non-PII Little Tokens rankings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "tokenBalance": { "type": "number" },
+        "badgesCount": { "type": "number" },
+        "favoriteLesson": { "type": "string", "maxLength": 300 },
+        "rankBadge": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "tokenBalance", "badgesCount", "favoriteLesson", "rankBadge", "updatedAt"]
+    },
+    "pinned_docs": {
+      "title": "Pinned Google Docs",
+      "description": "Executive Director quick-pinned Google Docs references",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 150 },
+        "docId": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "docId", "timestamp"]
+    },
+    "pinned_presentations": {
+      "title": "Pinned Google Slides",
+      "description": "Executive Director quick-pinned Google Slides references",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 150 },
+        "presentationId": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "presentationId", "timestamp"]
+    },
+    "security_logs": {
+      "title": "Security & Threat Logs",
+      "description": "Immutable security and safety threat logs (Executive Director only)",
+      "type": "object",
+      "properties": {
+        "incidentId": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 80 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["incidentId", "category", "timestamp"]
+    },
+    "audit_logs": {
+      "title": "Compliance Audit Logs",
+      "description": "Immutable compliance audit logs (Executive Director only)",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 120 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "timestamp"]
+    },
+    "staff_roles": {
+      "title": "Staff Roles",
+      "description": "Executive Director managed role assignments",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["email", "role"]
+    },
+    "test_connection": {
+      "title": "SDK Connectivity Check",
+      "description": "Read-only connection verification sentinel",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "maxLength": 20 }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/users" },
+      "description": "Private user profiles isolated to verified owners and Executive Director"
+    },
+    "/reflections/{reflectionId}": {
+      "schema": { "$ref": "#/entities/reflections" },
+      "description": "Private devotional reflections isolated to owners and Executive Director"
+    },
+    "/court_progress/{userId}": {
+      "schema": { "$ref": "#/entities/court_progress" },
+      "description": "Court progress records keyed by verified owner UID"
+    },
+    "/community_inquiries/{docId}": {
+      "schema": { "$ref": "#/entities/community_inquiries" },
+      "description": "Publicly submittable inquiries readable and manageable strictly by Executive Director"
+    },
+    "/public_intakes/{docId}": {
+      "schema": { "$ref": "#/entities/public_intakes" },
+      "description": "Publicly submittable kiosk intakes readable and manageable strictly by Executive Director"
+    },
+    "/music_creations/{docId}": {
+      "schema": { "$ref": "#/entities/music_creations" },
+      "description": "User songwriting studio projects"
+    },
+    "/transcriptions/{docId}": {
+      "schema": { "$ref": "#/entities/transcriptions" },
+      "description": "User spoken voice transcriptions"
+    },
+    "/chat_sessions/{docId}": {
+      "schema": { "$ref": "#/entities/chat_sessions" },
+      "description": "User AI Mentor chat logs"
+    },
+    "/token_leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/token_leaderboard" },
+      "description": "Publicly readable non-PII Little Tokens rankings; verified UID-scoped writes"
+    },
+    "/pinned_docs/{docId}": {
+      "schema": { "$ref": "#/entities/pinned_docs" },
+      "description": "Executive Director pinned Google Docs references"
+    },
+    "/pinned_presentations/{docId}": {
+      "schema": { "$ref": "#/entities/pinned_presentations" },
+      "description": "Executive Director pinned Google Slides references"
+    },
+    "/security_logs/{logId}": {
+      "schema": { "$ref": "#/entities/security_logs" },
+      "description": "Immutable security event logs"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/audit_logs" },
+      "description": "Immutable compliance audit logs"
+    },
+    "/staff_roles/{roleId}": {
+      "schema": { "$ref": "#/entities/staff_roles" },
+      "description": "Executive Director role registry"
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/test_connection" },
+      "description": "Firestore SDK connection sentinel"
+    }
+  }
+}

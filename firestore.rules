@@ -1,0 +1,415 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default Deny Safety Net (First Block)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Authentication & Identity Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Strictly locks all Executive Director / private PII access to verified tamispencer@apwth.org
+    function isSuperAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() == 'tamispencer@apwth.org';
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'name', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'name', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPublicInquiry(data) {
+      let allowed = [
+        'category', 'programName', 'applicantName', 'contactEmail',
+        'contactPhone', 'childAge', 'subsidyNeeded', 'specialRequests',
+        'status', 'submittedAt', 'userId'
+      ];
+      return data.keys().hasAll(allowed) &&
+        data.keys().hasOnly(allowed) &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+        data.programName is string && data.programName.size() >= 1 && data.programName.size() <= 150 &&
+        data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 100 &&
+        data.contactEmail is string && data.contactEmail.size() >= 5 && data.contactEmail.size() <= 120 &&
+        data.contactPhone is string && data.contactPhone.size() <= 30 &&
+        data.childAge is string && data.childAge.size() <= 30 &&
+        data.subsidyNeeded is bool &&
+        data.specialRequests is string && data.specialRequests.size() <= 2000 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.submittedAt is timestamp &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128;
+    }
+
+    function isValidPublicIntake(data) {
+      let allowed = [
+        'intakeRefId', 'applicantName', 'preferredNickname', 'age',
+        'contactPhone', 'hubSite', 'isPregnantOrTeenMom', 'housingStatus',
+        'emergencyRequested', 'notes', 'status', 'submittedAt', 'userId'
+      ];
+      return data.keys().hasAll(allowed) &&
+        data.keys().hasOnly(allowed) &&
+        data.intakeRefId is string && data.intakeRefId.size() >= 3 && data.intakeRefId.size() <= 60 &&
+        data.applicantName is string && data.applicantName.size() >= 1 && data.applicantName.size() <= 100 &&
+        data.preferredNickname is string && data.preferredNickname.size() <= 60 &&
+        data.age is string && data.age.size() >= 1 && data.age.size() <= 12 &&
+        data.contactPhone is string && data.contactPhone.size() <= 30 &&
+        data.hubSite is string && data.hubSite.size() >= 1 && data.hubSite.size() <= 150 &&
+        data.isPregnantOrTeenMom is bool &&
+        data.housingStatus is string && data.housingStatus.size() >= 1 && data.housingStatus.size() <= 60 &&
+        data.emergencyRequested is bool &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.submittedAt is timestamp &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128;
+    }
+
+    function isValidReflection(data) {
+      let required = ['id', 'userId', 'userEmail', 'fruitName', 'userSituation', 'declaration', 'storySegment', 'prayer', 'studyQuestions', 'userNotes', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(required) &&
+        data.keys().hasOnly(required) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userEmail is string && data.userEmail.size() <= 120 &&
+        data.fruitName is string && data.fruitName.size() >= 1 && data.fruitName.size() <= 80 &&
+        data.userSituation is string && data.userSituation.size() <= 2000 &&
+        data.declaration is string && data.declaration.size() <= 1000 &&
+        data.storySegment is string && data.storySegment.size() <= 5000 &&
+        data.prayer is string && data.prayer.size() <= 2000 &&
+        data.studyQuestions is list && data.studyQuestions.size() <= 20 &&
+        (data.studyQuestions.size() == 0 || data.studyQuestions[0] is string) &&
+        data.userNotes is string && data.userNotes.size() <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCourtProgress(data, targetUid) {
+      let allowed = [
+        'userId', 'userName', 'userEmail', 'caseNumber', 'courtOfficer',
+        'completedModules', 'totalHoursCompleted', 'requiredHours',
+        'certificateIssued', 'certificateCode', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowed) &&
+        data.keys().hasOnly(allowed) &&
+        data.userId is string && data.userId == targetUid &&
+        data.userName is string && data.userName.size() <= 100 &&
+        data.userEmail is string && data.userEmail.size() <= 120 &&
+        data.caseNumber is string && data.caseNumber.size() <= 60 &&
+        data.courtOfficer is string && data.courtOfficer.size() <= 100 &&
+        data.completedModules is list && data.completedModules.size() <= 50 &&
+        (data.completedModules.size() == 0 || data.completedModules[0] is string) &&
+        data.totalHoursCompleted is number && data.totalHoursCompleted >= 0 && data.totalHoursCompleted <= 500 &&
+        data.requiredHours is number && data.requiredHours >= 1 && data.requiredHours <= 500 &&
+        data.certificateIssued is bool &&
+        data.certificateCode is string && data.certificateCode.size() <= 80 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMusicCreation(data) {
+      let allowed = [
+        'userId', 'title', 'genre', 'tempo', 'lyrics',
+        'themeFruit', 'chordProgression', 'productionTips', 'createdAt'
+      ];
+      return data.keys().hasAll(allowed) &&
+        data.keys().hasOnly(allowed) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 80 &&
+        data.tempo is number && data.tempo >= 40 && data.tempo <= 240 &&
+        data.lyrics is string && data.lyrics.size() >= 1 && data.lyrics.size() <= 8000 &&
+        data.themeFruit is string && data.themeFruit.size() <= 60 &&
+        data.chordProgression is string && data.chordProgression.size() <= 200 &&
+        data.productionTips is string && data.productionTips.size() <= 1000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTranscription(data) {
+      let allowed = [
+        'userId', 'title', 'transcriptText', 'keyTakeaways',
+        'characterTheme', 'durationSeconds', 'createdAt'
+      ];
+      return data.keys().hasAll(allowed) &&
+        data.keys().hasOnly(allowed) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+        data.transcriptText is string && data.transcriptText.size() >= 1 && data.transcriptText.size() <= 10000 &&
+        data.keyTakeaways is list && data.keyTakeaways.size() <= 15 &&
+        (data.keyTakeaways.size() == 0 || data.keyTakeaways[0] is string) &&
+        data.characterTheme is string && data.characterTheme.size() <= 100 &&
+        data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidChatSession(data) {
+      let allowed = ['userId', 'topic', 'messages', 'lastUpdated'];
+      return data.keys().hasAll(allowed) &&
+        data.keys().hasOnly(allowed) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 60 &&
+        data.messages is list && data.messages.size() >= 1 && data.messages.size() <= 50 &&
+        (data.messages.size() > 0 && data.messages[0] is map) &&
+        data.lastUpdated is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      let allowed = [
+        'userId', 'displayName', 'tokenBalance', 'badgesCount',
+        'favoriteLesson', 'rankBadge', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowed) &&
+        data.keys().hasOnly(allowed) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.tokenBalance is number && data.tokenBalance >= 0 && data.tokenBalance <= 1000000 &&
+        data.badgesCount is number && data.badgesCount >= 0 && data.badgesCount <= 100 &&
+        data.favoriteLesson is string && data.favoriteLesson.size() <= 300 &&
+        data.rankBadge is string && data.rankBadge.size() <= 80 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPinnedDoc(data) {
+      return data.keys().hasAll(['title', 'docId', 'timestamp']) &&
+        data.keys().hasOnly(['title', 'docId', 'timestamp']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+        data.docId is string && data.docId.size() >= 1 && data.docId.size() <= 128 &&
+        data.timestamp is timestamp;
+    }
+
+    function isValidPinnedPresentation(data) {
+      return data.keys().hasAll(['title', 'presentationId', 'timestamp']) &&
+        data.keys().hasOnly(['title', 'presentationId', 'timestamp']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+        data.presentationId is string && data.presentationId.size() >= 1 && data.presentationId.size() <= 128 &&
+        data.timestamp is timestamp;
+    }
+
+    // 1. User Profile Documents (PII Isolated to Verified Owner or SuperAdmin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && ((isVerifiedUser() && request.auth.uid == userId) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId &&
+        isValidUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId &&
+        isValidUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email']);
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    // 2. Staff Roles Registry (Strictly Executive Director Only)
+    match /staff_roles/{roleId} {
+      allow get: if isValidId(roleId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create, update, delete: if isValidId(roleId) && isSuperAdmin();
+    }
+
+    // 3. Immutable Security & Audit Logs (Strictly Executive Director Read; Never Deletable)
+    match /security_logs/{logId} {
+      allow get: if isValidId(logId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(logId) && isSuperAdmin() &&
+        incoming().keys().hasAll(['incidentId', 'category', 'timestamp']) &&
+        incoming().keys().hasOnly(['incidentId', 'category', 'timestamp']) &&
+        incoming().incidentId is string && incoming().incidentId.size() <= 80 &&
+        incoming().category is string && incoming().category.size() <= 80 &&
+        incoming().timestamp == request.time;
+      allow update, delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(logId) && isSuperAdmin() &&
+        incoming().keys().hasAll(['action', 'timestamp']) &&
+        incoming().keys().hasOnly(['action', 'timestamp']) &&
+        incoming().action is string && incoming().action.size() <= 120 &&
+        incoming().timestamp == request.time;
+      allow update, delete: if false;
+    }
+
+    // 4. Community Inquiries (Public Create Write-Only; Verified Executive Director Exclusive Read/Manage)
+    match /community_inquiries/{docId} {
+      allow get: if isValidId(docId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(docId) && isValidPublicInquiry(incoming()) &&
+        incoming().status == 'pending' &&
+        incoming().submittedAt == request.time;
+      allow update: if isValidId(docId) && isSuperAdmin() &&
+        isValidPublicInquiry(incoming()) &&
+        existing().status != 'archived' &&
+        incoming().submittedAt == existing().submittedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'specialRequests']);
+      allow delete: if isValidId(docId) && isSuperAdmin();
+    }
+
+    // 5. Public Electronic Kiosk Intakes (Public Create Write-Only; Executive Director Exclusive Read/Manage)
+    match /public_intakes/{docId} {
+      allow get: if isValidId(docId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(docId) && isValidPublicIntake(incoming()) &&
+        incoming().status == 'pending' &&
+        incoming().submittedAt == request.time;
+      allow update: if isValidId(docId) && isSuperAdmin() &&
+        isValidPublicIntake(incoming()) &&
+        existing().status != 'archived' &&
+        incoming().submittedAt == existing().submittedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes']);
+      allow delete: if isValidId(docId) && isSuperAdmin();
+    }
+
+    // 6. Personal Reflection Journals (Verified Owner or SuperAdmin; createdAt immutable)
+    match /reflections/{reflectionId} {
+      allow get: if isValidId(reflectionId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin();
+      allow create: if isValidId(reflectionId) && isVerifiedUser() &&
+        isValidReflection(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(reflectionId) && isVerifiedUser() &&
+        isValidReflection(incoming()) &&
+        (existing().userId == request.auth.uid || isSuperAdmin()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['userNotes', 'userSituation', 'declaration', 'storySegment', 'prayer', 'studyQuestions', 'updatedAt']);
+      allow delete: if isValidId(reflectionId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+    }
+
+    // 7. Court Mandated Academy Progress (Verified Owner or SuperAdmin)
+    match /court_progress/{userId} {
+      allow get: if isValidId(userId) && ((isVerifiedUser() && request.auth.uid == userId) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(userId) && ((isVerifiedUser() && request.auth.uid == userId) || isSuperAdmin()) &&
+        isValidCourtProgress(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && ((isVerifiedUser() && request.auth.uid == userId) || isSuperAdmin()) &&
+        isValidCourtProgress(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['userName', 'userEmail', 'caseNumber', 'courtOfficer', 'completedModules', 'totalHoursCompleted', 'requiredHours', 'certificateIssued', 'certificateCode', 'updatedAt']);
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    // 8. Music & Songwriting Studio Projects (Verified Owner or SuperAdmin)
+    match /music_creations/{docId} {
+      allow get: if isValidId(docId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin();
+      allow create: if isValidId(docId) && isVerifiedUser() &&
+        isValidMusicCreation(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(docId) && isVerifiedUser() &&
+        isValidMusicCreation(incoming()) &&
+        (existing().userId == request.auth.uid || isSuperAdmin()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'genre', 'tempo', 'lyrics', 'themeFruit', 'chordProgression', 'productionTips']);
+      allow delete: if isValidId(docId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+    }
+
+    // 9. Audio Transcriptions (Verified Owner or SuperAdmin)
+    match /transcriptions/{docId} {
+      allow get: if isValidId(docId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin();
+      allow create: if isValidId(docId) && isVerifiedUser() &&
+        isValidTranscription(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(docId) && isVerifiedUser() &&
+        isValidTranscription(incoming()) &&
+        (existing().userId == request.auth.uid || isSuperAdmin()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'transcriptText', 'keyTakeaways', 'characterTheme']);
+      allow delete: if isValidId(docId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+    }
+
+    // 10. AI Mentor Chat Sessions (Verified Owner or SuperAdmin)
+    match /chat_sessions/{docId} {
+      allow get: if isValidId(docId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin();
+      allow create: if isValidId(docId) && isVerifiedUser() &&
+        isValidChatSession(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().lastUpdated == request.time;
+      allow update: if isValidId(docId) && isVerifiedUser() &&
+        isValidChatSession(incoming()) &&
+        (existing().userId == request.auth.uid || isSuperAdmin()) &&
+        incoming().userId == existing().userId &&
+        incoming().lastUpdated == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['topic', 'messages', 'lastUpdated']);
+      allow delete: if isValidId(docId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isSuperAdmin());
+    }
+
+    // 11. Little Tokens Leaderboard (Non-PII Public Ranking Read; Verified UID-Scoped Writes)
+    match /token_leaderboard/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if existing().tokenBalance is number && existing().tokenBalance >= 0;
+      allow create: if isValidId(entryId) && ((isVerifiedUser() && request.auth.uid == entryId && incoming().userId == request.auth.uid) || isSuperAdmin()) &&
+        isValidLeaderboardEntry(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(entryId) && ((isVerifiedUser() && request.auth.uid == entryId && existing().userId == request.auth.uid) || isSuperAdmin()) &&
+        isValidLeaderboardEntry(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'tokenBalance', 'badgesCount', 'favoriteLesson', 'rankBadge', 'updatedAt']);
+      allow delete: if isValidId(entryId) && isSuperAdmin();
+    }
+
+    // 12. Executive Director Workspace Quick Pins (Strictly Executive Director Only)
+    match /pinned_docs/{docId} {
+      allow get: if isValidId(docId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(docId) && isSuperAdmin() &&
+        isValidPinnedDoc(incoming()) &&
+        incoming().timestamp == request.time;
+      allow update: if isValidId(docId) && isSuperAdmin() &&
+        isValidPinnedDoc(incoming()) &&
+        incoming().timestamp == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'timestamp']);
+      allow delete: if isValidId(docId) && isSuperAdmin();
+    }
+
+    match /pinned_presentations/{docId} {
+      allow get: if isValidId(docId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(docId) && isSuperAdmin() &&
+        isValidPinnedPresentation(incoming()) &&
+        incoming().timestamp == request.time;
+      allow update: if isValidId(docId) && isSuperAdmin() &&
+        isValidPinnedPresentation(incoming()) &&
+        incoming().timestamp == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'timestamp']);
+      allow delete: if isValidId(docId) && isSuperAdmin();
+    }
+
+    // 13. SDK Startup Connectivity Check Sentinel
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Youth & Young Adult Turn to Talk",
+  "description": "An age-appropriate, empowering platform for boys, girls, and young adults featuring real-time audio transcription, AI voice conversations, songwriting and beat creation, court-mandated structured academy with completion certificates, licensed childcare resources, sports leadership, and Google Workspace integration.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
