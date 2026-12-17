@@ -977,15 +977,26 @@ export function AdminSecurityManagementHub({
                 Verified federal &amp; California charitable identifiers and California Jurat notarization packet (Restricted Executive View).
               </p>
             </div>
-            <a
-              href="/assets/aistudio/INTELLECTUAL_PROPERTY_PROTECTION_NOTARY_PACKET_a30c0bfd.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shrink-0"
-            >
-              <Download className="w-4 h-4" />
-              <span>Open Full Notary Packet PDF</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href="/assets/aistudio/Program_Service_Mark_Registration_Output_-_02068134__1__-_Copy_e309db26.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 shrink-0"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Service Mark #02068134 PDF</span>
+              </a>
+              <a
+                href="/assets/aistudio/INTELLECTUAL_PROPERTY_PROTECTION_NOTARY_PACKET_a30c0bfd.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shrink-0"
+              >
+                <Download className="w-4 h-4" />
+                <span>Open Full Notary Packet PDF</span>
+              </a>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">

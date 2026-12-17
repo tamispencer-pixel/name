@@ -13,7 +13,7 @@ export const CONTENT_THEMES: Array<{
 }> = [
   {
     id: "fruits_of_spirit",
-    label: "Fruits of the Spirit",
+    label: "Teen Talk Core Values",
     description: "Love, Joy, Peace, Patience, Kindness, Goodness, Faithfulness, Gentleness & Self-Control"
   },
   {

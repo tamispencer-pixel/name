@@ -751,6 +751,29 @@ export const ConnectionsDirectoryHub: React.FC<ConnectionsDirectoryHubProps> = (
         </div>
       </section>
 
+      {/* 2B. Quick Bridge: HHS Grant Root Codes, 15 LA County Libraries & Post-High-School 3-Track Launchpad */}
+      <section className="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-semibold">
+            HHS Youth Grant Root Codes · 15 LA County Libraries · Post-High-School Launchpad
+          </div>
+          <h3 className="text-base sm:text-lg font-serif font-bold text-white">
+            NAICS 624110 / 624310 / 611710 · NTEE O50 / J22 / B90 · ALN 93.550 / 93.674 / 17.259
+          </h3>
+          <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
+            Access copy-ready HHS grant root codes, the 8-step county &amp; federal prerequisites checklist, all 15 LA County Library partner branches (Pending Official MOU / TBA), and the 3-Track Post-High-School Launchpad (Trade School · Get a Job · Going to College).
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigateTab("hhs_youth")}
+          className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition cursor-pointer shrink-0 self-start lg:self-center"
+        >
+          <span>Open HHS Root Codes, 15 Libraries &amp; Launchpad</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </section>
+
       {/* 3. Live Free Public APIs (Grants.gov & ProPublica 501c3 Explorer) */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Live Grants.gov Finder */}

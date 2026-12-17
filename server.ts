@@ -589,15 +589,15 @@ app.post("/api/transcribe", async (req, res) => {
         }
       });
       parts.push({
-        text: `Please accurately transcribe this audio recording of a youth / young adult talk session.
-        Provide a clean verbatim transcription, a descriptive title, 3 key character takeaways/action points, and the central Fruit of the Spirit / Character Theme represented.
+        text: `Please accurately transcribe this audio recording of a youth / young adult Teen Talk session.
+        Provide a clean verbatim transcription, a descriptive title, 3 key character takeaways/action points, and the central Teen Talk Core Value / Character Theme represented.
         Return in JSON format.`
       });
     } else {
       parts.push({
-        text: `Please analyze and structure this spoken speech note from a youth / young adult talk session:
+        text: `Please analyze and structure this spoken speech note from a youth / young adult Teen Talk session:
         "${rawTextFallback || ""}"
-        Provide a clean polished transcript, a descriptive title, 3 key character takeaways/action points, and the central Fruit of the Spirit / Character Theme represented.
+        Provide a clean polished transcript, a descriptive title, 3 key character takeaways/action points, and the central Teen Talk Core Value / Character Theme represented.
         Return in JSON format.`
       });
     }
@@ -798,18 +798,18 @@ app.post("/api/db-advice", async (req, res) => {
 
   if (!ai) {
     return res.json({
-      advice: "Your database structure should prioritize clear entity relationships. Recommended: (1) 'users' table holding authentication credentials and profile traits, (2) 'categories' detailing the 9 Fruits of the Spirit, (3) 'sessions' documenting individual video lessons, audio streams, and texts via foreign keys pointing to categories, and (4) 'reflections' for user-generated diaries mapped back to userIds."
+      advice: "Your database structure should prioritize clear entity relationships. Recommended: (1) 'users' table holding authentication credentials and profile traits, (2) 'categories' detailing the 9 Teen Talk Core Values, (3) 'sessions' documenting individual video lessons, audio streams, and texts via foreign keys pointing to categories, and (4) 'reflections' for user-generated diaries mapped back to userIds."
     });
   }
 
   try {
     const prompt = `
       You are an expert Cloud database architect specializing in Firebase Firestore, App design and relational schemas.
-      A user wants advice on how to structure their database for their 'Fruits of the Spirit' and 'Second Chance' classes which includes:
+      A user wants advice on how to structure their database for their 'Teen Talk' and 'Second Chances Academy' classes which includes:
       - Class session categories (Video, Talk Radio, Stories, Interactive Reflections)
       - User tracking, session histories, journal entries, local community prayer requests.
 
-      They asked: "${question || "How do I structure the tables to link sessions to fruits?"}"
+      They asked: "${question || "How do I structure the tables to link sessions to Teen Talk themes?"}"
 
       Provide a concise, expert reply (up to 3 paragraphs) explaining exactly how to structure the database collections, specify document structures, index properly, and enforce secure access rules in Firestore. Use clear, humble language with high structural precision.
     `;
@@ -821,7 +821,7 @@ app.post("/api/db-advice", async (req, res) => {
 
     return res.json({ advice: response.text || "No advice generated." });
   } catch (err) {
-    return res.json({ advice: "To connect sessions to your Fruits of the Spirit, create a 'categories' collection containing the static fruit data (with 'id' as the document key, e.g., 'love'). Next, create a 'sessions' collection where each document includes a 'categoryId' field that matches the document key in the categories collection. For user reflections, store a 'userId' field inside each record, and enable security rules assuring that only the logged-in user can query records matching their specific authenticated UID." });
+    return res.json({ advice: "To connect sessions to your Teen Talk Core Values, create a 'categories' collection containing the theme data (with 'id' as the document key, e.g., 'love'). Next, create a 'sessions' collection where each document includes a 'categoryId' field that matches the document key in the categories collection. For user reflections, store a 'userId' field inside each record, and enable security rules assuring that only the logged-in user can query records matching their specific authenticated UID." });
   }
 });
 

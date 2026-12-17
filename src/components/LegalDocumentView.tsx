@@ -197,7 +197,7 @@ export const LegalDocumentView: React.FC<LegalDocumentViewProps> = ({
                 {BRAND_IDENTITY.copyrightFull}
               </p>
               <p>
-                All original written curricula, syllabi, Fruits of the Spirit reflections, Second Chances Academy materials, Plan B life-skills modules, branding, logos, audio/visual media, and organizational names — including <strong className="text-amber-300">{BRAND_IDENTITY.orgNameWithAcronym}</strong> and the tagline <strong className="text-amber-300">{BRAND_IDENTITY.tagline}</strong> — are protected by copyright and trademark rights. You may view and print personal study notes for non-commercial personal or authorized classroom learning, but you may not copy, scrape, redistribute, resell, or misrepresent our materials or identity without prior written permission from {BRAND_IDENTITY.orgName}.
+                All original written curricula, syllabi, Teen Talk reflections, Second Chances Academy materials, Plan B life-skills modules, branding, logos, audio/visual media, and organizational names — including <strong className="text-amber-300">{BRAND_IDENTITY.orgNameWithAcronym}</strong> and the tagline <strong className="text-amber-300">{BRAND_IDENTITY.tagline}</strong> — are protected by copyright and trademark rights. You may view and print personal study notes for non-commercial personal or authorized classroom learning, but you may not copy, scrape, redistribute, resell, or misrepresent our materials or identity without prior written permission from {BRAND_IDENTITY.orgName}.
               </p>
             </section>
 

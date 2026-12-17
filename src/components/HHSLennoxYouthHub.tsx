@@ -36,7 +36,10 @@ import {
   Award,
   Layers,
   HelpCircle,
-  X
+  X,
+  BookOpen,
+  GraduationCap,
+  ClipboardCheck
 } from "lucide-react";
 import {
   HHS_14_COMMUNITY_HUBS,
@@ -53,6 +56,7 @@ import { AnitasLifeSkillsAcademy } from "./AnitasLifeSkillsAcademy";
 import { APWTHLogo } from "./APWTHLogo";
 import { OfficialMOURegistryPanel } from "./OfficialMOURegistryPanel";
 import { PrivateAccessGate } from "./PrivateAccessGate";
+import { HHSGrantLibrariesLaunchpad } from "./HHSGrantLibrariesLaunchpad";
 
 interface HHSLennoxYouthHubProps {
   currentUser: any;
@@ -69,9 +73,19 @@ export function HHSLennoxYouthHub({
 
   // Navigation within HHS module — public visitors default strictly to Intake Kiosk / Public curriculum
   const [activeSection, setActiveSection] = useState<
-    "kiosk" | "agent" | "mou_letter" | "hubs" | "housing" | "curriculum" | "anita" | "roster"
+    | "kiosk"
+    | "agent"
+    | "mou_letter"
+    | "grant_root_codes"
+    | "libraries_15"
+    | "post_hs_tracks"
+    | "hubs"
+    | "housing"
+    | "curriculum"
+    | "anita"
+    | "roster"
   >(() => {
-    if (!isSuper) return "kiosk";
+    if (!isSuper) return "post_hs_tracks";
     return initialMode === "kiosk" ? "kiosk" : "agent";
   });
 
@@ -477,11 +491,11 @@ Status: Coordinated for confidential delivery or pickup by appointment.`;
               </div>
 
               <h2 className="text-2xl lg:text-3xl font-serif font-bold text-slate-100 tracking-tight">
-                Command Agent & HHS / Library / Parks MOU Compliance Hub
+                HHS Youth Grants, 15 LA County Libraries &amp; Post-High-School Launchpad
               </h2>
 
               <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
-                Multi-state compliant operations led by the <strong>Founder & Executive Director (Online Meeting)</strong>. Community park setups in Lennox launched on the 14th; formal library and park meeting rooms are <strong>Pending Official HHS & County MOU / To Be Announced (TBA)</strong>. Specialized support (DCFS, Prop 36, ADHD, tutoring) is coordinated by appointment or referral through assigned county counselors, qualified volunteers, and college student mentors.
+                Multi-state compliant operations led by the <strong>Founder &amp; Executive Director (Online Meeting)</strong>. Features verified <strong>HHS Grant Root Codes &amp; Prerequisites</strong>, the <strong>15 LA County Libraries × HHS Youth Network</strong> (Lennox outreach initiated on the 14th; physical branch rooms <strong>Pending Official MOU / TBA</strong>), and our immediate post-high-school <strong>3-Track Launchpad</strong>: Trade School, Get a Job, or Going to College.
               </p>
             </div>
           </div>
@@ -542,6 +556,42 @@ Status: Coordinated for confidential delivery or pickup by appointment.`;
             >
               <Maximize2 className="w-4 h-4 text-amber-400" />
               <span>Electronic Intake Kiosk (Pending MOU / TBA)</span>
+            </button>
+
+            <button
+              onClick={() => setActiveSection("post_hs_tracks")}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                activeSection === "post_hs_tracks"
+                  ? "bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-900/30"
+                  : "bg-slate-800/80 text-amber-200 border border-amber-500/30 hover:bg-slate-800"
+              }`}
+            >
+              <GraduationCap className="w-4 h-4 text-amber-400" />
+              <span>Post-HS Launchpad: Trade · Job · College</span>
+            </button>
+
+            <button
+              onClick={() => setActiveSection("libraries_15")}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                activeSection === "libraries_15"
+                  ? "bg-sky-600 text-white shadow-lg shadow-sky-900/30"
+                  : "bg-slate-800/80 text-sky-200 border border-sky-500/30 hover:bg-slate-800"
+              }`}
+            >
+              <BookOpen className="w-4 h-4 text-sky-400" />
+              <span>15 LA County Libraries × HHS</span>
+            </button>
+
+            <button
+              onClick={() => setActiveSection("grant_root_codes")}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                activeSection === "grant_root_codes"
+                  ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/30"
+                  : "bg-slate-800/80 text-emerald-200 border border-emerald-500/30 hover:bg-slate-800"
+              }`}
+            >
+              <ClipboardCheck className="w-4 h-4 text-emerald-400" />
+              <span>HHS Grant Root Codes &amp; Prerequisites</span>
             </button>
 
             <button
@@ -1720,6 +1770,26 @@ Status: Coordinated for confidential delivery or pickup by appointment.`;
           </div>
         </div>
         </PrivateAccessGate>
+      )}
+
+      {/* ---------------------------------------------------------------- */}
+      {/* SECTIONS 8–10: HHS GRANT ROOT CODES, 15 LIBRARIES & POST-HS 3-TRACK */}
+      {/* ---------------------------------------------------------------- */}
+      {(activeSection === "grant_root_codes" ||
+        activeSection === "libraries_15" ||
+        activeSection === "post_hs_tracks") && (
+        <HHSGrantLibrariesLaunchpad
+          mode={
+            activeSection === "grant_root_codes"
+              ? "root_codes"
+              : activeSection === "libraries_15"
+              ? "libraries_15"
+              : "post_hs_tracks"
+          }
+          isSuper={isSuper}
+          onOpenMouLetter={() => setActiveSection("mou_letter")}
+          onOpenKiosk={() => setActiveSection("kiosk")}
+        />
       )}
     </div>
   );

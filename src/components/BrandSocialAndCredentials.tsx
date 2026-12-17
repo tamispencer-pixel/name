@@ -15,6 +15,9 @@ export const BRAND_IDENTITY = {
   websiteDisplay: "apwth.org",
   ein: "68-0639086",
   npi: "1770386245",
+  serviceMarkReg: "02068134",
+  serviceMarkPdfUrl:
+    "/assets/aistudio/Program_Service_Mark_Registration_Output_-_02068134__1__-_Copy_e309db26.pdf",
   caEntity: "C2906901",
   caCharitableTrust: "CT 0269575",
   uei: "VD9SSKVWEF45",
@@ -467,8 +470,20 @@ export const OrganizationCredentialsFooter: React.FC<
             </div>
           </div>
 
-          {/* Clean Unboxed Registry Identifiers Line (NPI, D&B, SAM.gov, Candid, Apple, Google, EIN, CA/CT) */}
+          {/* Clean Unboxed Registry Identifiers Line (Service Mark, NPI, D&B, SAM.gov, Candid, Apple, Google, EIN, CA/CT) */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px] font-mono text-slate-300 leading-relaxed">
+            <a
+              href={BRAND_IDENTITY.serviceMarkPdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-300 hover:text-emerald-200 font-semibold underline underline-offset-4"
+              title="Open Official Service Mark Registration #02068134 PDF"
+            >
+              Service Mark Reg. #{BRAND_IDENTITY.serviceMarkReg} (Verified)
+            </a>
+            <span aria-hidden="true" className="text-slate-600">
+              ·
+            </span>
             <span className="text-amber-300 font-semibold">
               NPI# {BRAND_IDENTITY.npi}
             </span>

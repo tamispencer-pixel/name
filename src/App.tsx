@@ -168,17 +168,9 @@ export default function App() {
     return saved ? parseInt(saved, 10) : 150;
   });
   const [isTokensModalOpen, setIsTokensModalOpen] = useState(false);
-  const [academyTitleOption, setAcademyTitleOption] = useState<string>(() => {
-    return (
-      localStorage.getItem("apwth_academy_title_option") ||
-      "Second Chances Academy: Teen Talk, Expressions & Voices"
-    );
-  });
-
-  const handleSelectAcademyTitle = (title: string) => {
-    setAcademyTitleOption(title);
-    localStorage.setItem("apwth_academy_title_option", title);
-  };
+  const [academyTitleOption] = useState<string>(
+    "Second Chances Academy: Teen Talk"
+  );
 
   const handleAddTokens = (amount: number, _reason?: string) => {
     setTokenBalance((prev) => {
@@ -678,7 +670,7 @@ export default function App() {
       doc.setTextColor(226, 232, 240); // slate-200
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
-      doc.text("Second Chances Academy: Teen Talk, Expressions & Voices Reflection Card (Ages 13-18+)", 14, 25);
+      doc.text("Second Chances Academy: Teen Talk Reflection Card (Ages 13-18+)", 14, 25);
 
       // Metadata Bar
       doc.setTextColor(100, 116, 139); // slate-500
@@ -1029,26 +1021,6 @@ export default function App() {
                   <span className="text-xs sm:text-sm font-semibold text-amber-300">
                     {academyTitleOption}
                   </span>
-                  <select
-                    aria-label="Choose Academy Subtitle"
-                    value={academyTitleOption}
-                    onChange={(e) => handleSelectAcademyTitle(e.target.value)}
-                    className="bg-slate-950/90 text-[10px] font-mono text-slate-300 border border-slate-700 rounded-lg px-2 py-0.5 outline-none focus:border-amber-400 cursor-pointer"
-                    title="Switch between Teen Talk, Expressions, Voices, or All Combined"
-                  >
-                    <option value="Second Chances Academy: Teen Talk, Expressions & Voices">
-                      All: Teen Talk • Expressions • Voices
-                    </option>
-                    <option value="Second Chances Academy: Teen Talk">
-                      Option 1: Second Chances Academy — Teen Talk
-                    </option>
-                    <option value="Second Chances Academy: Expressions">
-                      Option 2: Second Chances Academy — Expressions
-                    </option>
-                    <option value="Second Chances Academy: Voices">
-                      Option 3: Second Chances Academy — Voices
-                    </option>
-                  </select>
                 </div>
                 <div className="mt-1.5 text-[11px] text-slate-400 leading-snug">
                   <span className="text-slate-300 font-medium">Multi-City:</span> {BRAND_IDENTITY.multiCityService}
@@ -1273,7 +1245,7 @@ export default function App() {
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Teen Talk, Expressions & Voices</span>
+              <span>Teen Talk</span>
             </button>
 
             <button
@@ -1621,7 +1593,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Rotating Daily Grace Affirmation from the Fruits of the Spirit */}
+              {/* Rotating Daily Grace Affirmation for Teen Talk */}
               <DailyGraceAffirmation
                 onSelectFruit={(fruitId) => {
                   const found = FRUIT_CATEGORIES.find((f) => f.id === fruitId);
@@ -2564,7 +2536,7 @@ export default function App() {
                 </span>
                 <h2 className="text-2xl font-serif text-slate-200">The Peace Story Canvas & Gallery</h2>
                 <p className="text-xs md:text-sm text-slate-400 leading-relaxed font-light">
-                  A scenic representation of redemption and peace. Click any image card below to view in full-screen Lightbox mode with full story overlays and Teen Talk, Expressions & Voices reflections.
+                  A scenic representation of redemption and peace. Click any image card below to view in full-screen Lightbox mode with full story overlays and Teen Talk reflections.
                 </p>
 
                 {/* Filter and Sort Toolbar */}
@@ -2647,7 +2619,7 @@ export default function App() {
               {/* Quotes Wall Section */}
               <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6 space-y-4">
                 <h3 className="font-serif text-lg text-slate-200 border-b border-slate-800 pb-3">
-                  Historic Words on Second Chances, Teen Talk, Expressions & Voices
+                  Historic Words on Second Chances &amp; Teen Talk
                 </h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

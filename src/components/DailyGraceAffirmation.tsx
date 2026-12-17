@@ -174,7 +174,7 @@ export const DailyGraceAffirmation: React.FC<DailyGraceAffirmationProps> = ({
               Daily Grace Affirmation
             </h2>
             <p className="text-xs text-slate-400">
-              <span>Fruits of the Spirit Reflection</span>
+              <span>Teen Talk Daily Reflection</span>
               <span aria-hidden="true" className="mx-1.5 text-slate-600">·</span>
               <span className="text-amber-300 font-medium">{activeQuote.fruitName}</span>
               <span aria-hidden="true" className="mx-1.5 text-slate-600">·</span>

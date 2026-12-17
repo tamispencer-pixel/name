@@ -395,7 +395,7 @@ export const DailyHabitTrackerWidget: React.FC<DailyHabitTrackerWidgetProps> = (
             Daily Character Habit Tracker
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
-            Check off daily Fruits of the Spirit &amp; Plan B character actions to earn Little Tokens. Complete every goal in one day for a +{DAILY_SWEEP_BONUS} Token sweep bonus.
+            Check off daily Teen Talk &amp; Plan B character actions to earn Little Tokens. Complete every goal in one day for a +{DAILY_SWEEP_BONUS} Token sweep bonus.
           </p>
         </div>
 
